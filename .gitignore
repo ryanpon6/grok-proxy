@@ -3,7 +3,11 @@ node_modules/
 
 # Environment variables / secrets
 .env
-*.env.*
+.env.local
+.env.development
+.env.production
+.env.test
+*.local
 
 # Logs and temp files
 *.log
@@ -28,3 +32,5 @@ Thumbs.db
 # Other common ignores
 temp/
 tmp/
+
+!.env.example
