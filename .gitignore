@@ -1,0 +1,30 @@
+# Node.js dependencies
+node_modules/
+
+# Environment variables / secrets
+.env
+*.env.*
+
+# Logs and temp files
+*.log
+npm-debug.log
+yarn-debug.log
+yarn-error.log
+
+# Build outputs
+dist/
+build/
+.next/  # If using Next.js
+
+# OS junk
+.DS_Store
+Thumbs.db
+
+# Editor temp files
+*.swp
+*.swo
+*~
+
+# Other common ignores
+temp/
+tmp/
