@@ -5,43 +5,38 @@ const { OpenAI } = require('openai');
 
 const app = express();
 
-// Global CORS middleware (allows chat origins + common localhost variations)
+// Updated CORS: Allow your exact Squarespace domain + localhost for testing
 app.use(cors({
   origin: [
-    'http://localhost:8080',
-    'http://127.0.0.1:8080',
-    'http://localhost:3000',
+    'https://www.landscapespecialists.ca',
     'https://landscapespecialists.ca',
-    '*' // ← temporary for testing on Vercel; remove or restrict later
+    'http://localhost:8080',
+    'http://127.0.0.1:8080'
   ],
   methods: ['GET', 'POST', 'OPTIONS'],
   allowedHeaders: ['Content-Type', 'Cache-Control'],
   credentials: true
 }));
 
-// Explicitly handle OPTIONS preflight for /chat
+// Explicit OPTIONS handler for /chat (required for preflight)
 app.options('/chat', (req, res) => {
-  res.setHeader('Access-Control-Allow-Origin', '*'); // or specific domain
+  res.setHeader('Access-Control-Allow-Origin', 'https://www.landscapespecialists.ca');
   res.setHeader('Access-Control-Allow-Methods', 'POST, OPTIONS');
   res.setHeader('Access-Control-Allow-Headers', 'Content-Type, Cache-Control');
   res.status(204).end();
 });
 
-// Parse JSON bodies
 app.use(express.json());
 
-// Initialize OpenAI client for xAI
 const openai = new OpenAI({
   apiKey: process.env.XAI_API_KEY,
   baseURL: 'https://api.x.ai/v1',
 });
 
-// Health check route
 app.get('/', (req, res) => {
   res.json({ status: 'Grok Proxy is running!' });
 });
 
-// Main streaming chat endpoint
 app.post('/chat', async (req, res) => {
   try {
     const { messages, model = 'grok-4' } = req.body;
@@ -50,12 +45,11 @@ app.post('/chat', async (req, res) => {
       return res.status(400).json({ error: 'Messages array is required' });
     }
 
-    // Ensure CORS headers on streaming response
-    res.setHeader('Access-Control-Allow-Origin', '*'); // or specific domain
+    // CORS on streaming response too
+    res.setHeader('Access-Control-Allow-Origin', 'https://www.landscapespecialists.ca');
     res.setHeader('Access-Control-Allow-Methods', 'POST, OPTIONS');
     res.setHeader('Access-Control-Allow-Headers', 'Content-Type, Cache-Control');
 
-    // SSE headers
     res.setHeader('Content-Type', 'text/event-stream');
     res.setHeader('Cache-Control', 'no-cache');
     res.setHeader('Connection', 'keep-alive');
@@ -88,5 +82,4 @@ app.post('/chat', async (req, res) => {
   }
 });
 
-// Export for Vercel serverless
 export default app;
